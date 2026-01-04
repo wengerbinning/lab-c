@@ -1,0 +1,25 @@
+项目构建
+
+Makefile
+
+
+
+
+* 正式标准: POSIX Make(IEEE Std 1038 → POSIX.1 / Single UNIX Specificatio)
+* 实施标准:   GNU Make
+* BSD Make
+* Android Soong/Kati/Bazel
+
+
+
+ ISO/IEC 9945-2:1993
+
+* IEEE Standard for Information Technology—Portable Operating System Interface (POSIX)—Part 2: Shell and Utilities
+
+
+IEEE Std 1003.1-2001 / SUSv3
+
+POSIX.1(API)
+POSIX.2(Shell + Toolkits)
+
+https://pubs.opengroup.org/onlinepubs/9799919799/
