@@ -1,0 +1,14 @@
+
+- docs/common.txt
+- include/_bare/common.h
+- include/_bare/maths.h
+- include/_type/bits.h
+
++ include/common.h
++ main.c
++ util.s
+
+* .gitignore
+* README
+* Makefile
+* build.sh
