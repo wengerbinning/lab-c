@@ -8,4 +8,4 @@ test -d $dst || mkdir $dst
 
 #
 set -x
-gcc -Iinclude -o $dst/test test/main.c
+gcc -Iinclude -o $dst/main main.c
