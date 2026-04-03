@@ -5,3 +5,5 @@ dst/*
 
 
 main.c
+test.c
+demo.c
