@@ -28,9 +28,11 @@ typedef struct db_context {
 	db_type_t type;
 } db_context_t;
 
-
 db_context_t * db_init (db_config_t *conf);
 db_context_t * db_exit (db_context_t *ctx);
+
+#define _STR(name) #name
+#define  STR(name) _STR(name)
 
 
 #define devel(fmt, ...) printf("[%s:%s:%d] " fmt "\n", \

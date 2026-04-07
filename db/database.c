@@ -96,6 +96,11 @@ db_context_t * db_exit (db_context_t *ctx) {
 }
 
 /* */
+
+int db_config_dump (db_config_t *conf) {
+	return 0;
+}
+
 int db_create_database (db_context_t *ctx, const char *name) {
 	char sql_cmd[SQL_CMD_MAXSIZE + 1];
 
@@ -123,6 +128,7 @@ int db_delete_database (db_context_t *ctx, const char *name) {
 }
 
 /* */
+
 int db_dump (db_context_t *ctx) {
 
 	return 0;
