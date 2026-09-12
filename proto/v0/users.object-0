@@ -1,0 +1,10 @@
+uuid        public
+username    public
+password    private
+createstamp private auto
+updatestamp private auto
+@uuid = schema.id
+@uuid = schema.id
+@uuid = schema.id
+@uuid = schema.id
+@uuid = schema.id

@@ -1,0 +1,23 @@
+User Schema v1.0
+----------------
+* 用户索引(id) - 主键,自增
+* 用户名称(username) - 非空, 唯一, 大小写不敏感
+* 用户密码(password) - 非空
+* 用户属性(attribute) - 非空, 默认 0, 取值 0..7 (root, first, active 位掩码)
+* 创建时间(createdstamp) - 自动
+* 更新时间(updatedstamp) - 自动, UPDATE 时由触发器刷新
+* 电子邮件(email) - 可空, 大小写不敏感, 唯一(仅对非 NULL 生效)
+
+- 强化约束: 大小写不敏感的用户名/邮箱, 属性默认值与取值检查, 更新时间自动刷新
+- 说明: 列名与 v0/2 完全一致, 不增删列, 避免迁移时丢数据
+
+注意事项 (迁移引擎限制, 见 readme)
+--------------------------------
+1. migrate 按历史逐步重放, 只比较"列名"不比较"列定义"。
+   所以从 v0 一路 migrate 上来的库, 只会拿到 v1 的 @sql 部分(索引/触发器),
+   拿不到 v1 收紧的列定义(COLLATE/CHECK/可空)。
+   新建库请用: initdb init -schema proto/v1   (或 -schema proto/users.schema)
+2. 已存在的库要真正应用 v1 的列定义, 需要触发一次 rebuild:
+   要么先删库重建, 要么给 migrate.go 加"列定义漂移检测"(plan 比较完整定义)。
+3. email 从 v0/1 的 NOT NULL UNIQUE 改为可空, 是为了让"加列"这一步在已有数据时
+   不至于失败 (v0/1 的 email NOT NULL UNIQUE 会让 rebuild 的 INSERT..SELECT 报错)。

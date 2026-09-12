@@ -20,8 +20,6 @@ typedef struct bitmap {
 	bit_t data[];
 } bitmap_t;
 
-
-
 // bitmap_set(map, n, v)
 // bitmap_get(map, n)
 // bitmap_dup(map, n)

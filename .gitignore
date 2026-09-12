@@ -1,9 +1,11 @@
 **/.o
 dst/*
 
+.build/
 
 
+schema
 
-main.c
-test.c
-demo.c
+# main.c
+# test.c
+# demo.c

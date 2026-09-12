@@ -1,0 +1,16 @@
+-- User Schema v0.0 — 用户注册（最小可用集）
+-- 约定一：每个 revision 文件都是「整表快照」，不是增量。migrate 按版本顺序逐步重放，
+--         且只比较列名集合；快照写法才能让每步走 ALTER ADD COLUMN，而不是触发 rebuild。
+-- 约定二：新增列只追加到末尾，不重排、不改名、不删除（改名会让 rebuild 的 INSERT..SELECT 失败）。
+-- 约定三：只有可空、或带 DEFAULT 的列才允许后续追加。NOT NULL / UNIQUE 的列
+--         加到已有数据的表上必然失败，所以 v0.0 只放注册真正必需的三列。
+-- password 存口令哈希（sha256 hex），不落明文；列名保持 password 以免迁移断裂。
+-- 时间戳「自动」：DEFAULT CURRENT_TIMESTAMP 只在 INSERT 生效，UPDATE 时的刷新靠下面的触发器。
+--         SQLite 默认 recursive_triggers=OFF，所以触发器里的 UPDATE 不会递归。
+id           INTEGER PRIMARY KEY AUTOINCREMENT
+username     TEXT NOT NULL UNIQUE
+password     TEXT NOT NULL
+createdstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+updatedstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+-- 触发器必须写 FOR EACH ROW；名字与 v1 相同，IF NOT EXISTS 保证重复执行幂等。
+@sql CREATE TRIGGER IF NOT EXISTS trg_users_updatedstamp AFTER UPDATE ON users FOR EACH ROW BEGIN UPDATE users SET updatedstamp = CURRENT_TIMESTAMP WHERE id = NEW.id; END

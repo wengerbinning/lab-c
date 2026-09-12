@@ -1,0 +1,10 @@
+uuid                public ro
+username            public ro
+password            private sha256
+create-stamp        private atuo
+update-stamp        private auto
+
+#
+phone               public ro
+email               public ro
+address             public ro

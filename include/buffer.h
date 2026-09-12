@@ -7,7 +7,7 @@
 
 /** Printf content into buffer.
 
- bprintf - print content into arrary buffer.
+ bprintf  - print content into arrary buffer.
  bnprintf - print content into pointer buffer.
 
  */

@@ -1,0 +1,57 @@
+版本号采用 major.minor：major 是 v<N> 目录，minor 是文件名后缀 .schema-<n>。
+每个 minor 文件都是「整表快照」（列出到该步为止的全部列），不是增量；
+新增列一律追加到末尾，不重排、不改名、不删除。这样 migrate 逐步重放时
+每步都走 ALTER ADD COLUMN，不触发 rebuild，也不丢数据。
+
+User Schema v0.0  (major=0, minor=0) — 用户注册
+----------------
+* 用户索引(id)          - 主键, 自增
+* 用户名称(username)     - 非空, 唯一
+* 用户密码(password)     - 非空 (存口令哈希, 不落明文)
+* 创建时间(createdstamp) - 自动 (DEFAULT CURRENT_TIMESTAMP)
+* 更新时间(updatedstamp) - 自动 (DEFAULT + 触发器在 UPDATE 时刷新)
+
+  id           INTEGER PRIMARY KEY AUTOINCREMENT
+  username     TEXT NOT NULL UNIQUE
+  password     TEXT NOT NULL
+  createdstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+  updatedstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+  @sql CREATE TRIGGER ... trg_users_updatedstamp AFTER UPDATE ... FOR EACH ROW
+
+- 增加用户信息: 用户注册。只放注册真正必需的列, 可空/可默认的留给后续 minor。
+
+User Schema v0.1  (major=0, minor=1) — 增加关联账号
+----------------
+* 用户索引(id)          -
+* 用户名称(username)     -
+* 用户密码(password)     -
+* 创建时间(createdstamp) -
+* 更新时间(updatedstamp) -
+* 电子邮件(email)        - 可空 (追加在末尾)
+
+  ... 前五列同 v0.0 ...
+  email        TEXT
+
+- 增加关联账号: 电子邮件, 重置密码。email 必须可空: v0.0 的老用户没有邮箱,
+  NOT NULL 无法 ALTER 加到已有数据的表上。本步不加唯一约束: 列内 UNIQUE 会让
+  ALTER 失败, @unique 生成的索引名又与 v1 的部分唯一索引 idx_users_email 撞名,
+  导致 v1 的 CREATE ... IF NOT EXISTS 被静默跳过。「邮箱唯一 + 大小写不敏感」
+  是 v1 的强化约束内容, 留给 v1 一次做到位。
+
+User Schema v0.2  (major=0, minor=2) — 增加用户属性
+----------------
+* 用户索引(id)          -
+* 用户名称(username)     -
+* 用户密码(password)     -
+* 创建时间(createdstamp) -
+* 更新时间(updatedstamp) -
+* 电子邮件(email)        -
+* 用户属性(attribute)    - 非空, 默认 0, 取值 0..7 (追加在末尾)
+
+  ... 前六列同 v0.1 ...
+  attribute    INTEGER NOT NULL DEFAULT 0 CHECK (attribute BETWEEN 0 AND 7)
+
+- 增加用户属性: 超级用户/激活账号。位掩码 bit0 root、bit1 first、bit2 active,
+  7 为三位全开; 用整型位标志而非三个布尔列, 以后加属性只多一位不改表。
+  NOT NULL + DEFAULT 0 可以 ALTER 加列, 已有行自动填 0 (普通未激活用户);
+  CHECK 在加列时即生效并持续约束后续写入。

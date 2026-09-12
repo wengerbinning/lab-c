@@ -1,0 +1,34 @@
+
+
+扫描目录
+-------
+* 检查目录是否存在
+* 扫描目录文件(是否忽略隐藏文件、链接文件)
+
+
+检查目录是否存在
+--------------
+
+* opendir() - 打开目录
+* access(path, F_OK) - 检查路径是否存在，不区分目录与文件
+* stat() - 获取链接指向的实际目录
+* lstat() - 将链接当作普通文件
+
+
+
+
+
+
+LIST_HEAD(name) - 定义并初始化
+INIT_LIST_HEAD(ptr) - 初始化
+
+
+list_add
+list_add_tail
+list_del
+list_empty
+list_entry
+
+list_for_each
+list_for_each_entry
+list_for_each_entry_safe

@@ -1,0 +1,14 @@
+-- User Schema v0.1 — 增加关联账号：电子邮件（用于重置密码）
+-- 整表快照：v0.0 的五列原样保留，email 追加在末尾。
+-- email 必须可空：v0.0 已注册的用户没有邮箱，NOT NULL 会让这一步在已有数据的库上加不上去。
+-- 本步不加任何唯一约束（列内 UNIQUE 会让 ALTER 失败，@unique 生成的索引名又会和
+-- v1 的部分唯一索引 idx_users_email 撞名，导致 v1 的 CREATE ... IF NOT EXISTS 静默跳过）。
+-- 「邮箱唯一 + 大小写不敏感」正是 v1 的强化约束内容，留给 v1 一次做到位。
+id           INTEGER PRIMARY KEY AUTOINCREMENT
+username     TEXT NOT NULL UNIQUE
+password     TEXT NOT NULL
+createdstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+updatedstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+email        TEXT
+-- 与 v0.0 同名同定义，快照之间保持一致，IF NOT EXISTS 幂等。
+@sql CREATE TRIGGER IF NOT EXISTS trg_users_updatedstamp AFTER UPDATE ON users FOR EACH ROW BEGIN UPDATE users SET updatedstamp = CURRENT_TIMESTAMP WHERE id = NEW.id; END

@@ -1,0 +1,19 @@
+#ifndef __OPTION_H__
+#define __OPTION_H__
+
+#include <stdbool.h>
+#include "type/option.h"
+
+#define array_size(a) (sizeof(a) / sizeof(a[0]))
+
+void option_help(options_t *options);
+void option_dump(options_t *options);
+option_t * option_find (options_t *options, const char c);
+option_t * option_search (options_t *options, const char *s);
+int option_add (void *options, option_t *option);
+int option_push(options_t * options, int index);
+
+#define option_foreach(options, o)
+#define params_foreach(options, o)
+
+#endif /* __OPTION_H__ */

@@ -1,0 +1,17 @@
+-- User Schema v0.2 — 增加用户属性：超级用户 / 激活账号
+-- 位掩码：bit0 root（超级用户）、bit1 first（内置/首个账号）、bit2 active（已激活）。
+--         取值 0..7，7 为三位全开。用整型位标志而不是三个布尔列，
+--         以后加新属性只多一位，不用再改表结构。
+-- 仍是整表快照，attribute 追加在末尾（v0.1 已有 email，不能插到中间去，
+--         否则文件声明的顺序和 ALTER 出来的物理顺序不一致）。
+-- NOT NULL + DEFAULT 0 是可以用 ALTER 加列的（SQLite 允许带默认值的 NOT NULL），
+--         已有行自动填 0，语义正好是「普通未激活用户」。
+-- CHECK 在加列时立即生效，并持续约束之后的写入，越界值被拒绝。
+id           INTEGER PRIMARY KEY AUTOINCREMENT
+username     TEXT NOT NULL UNIQUE
+password     TEXT NOT NULL
+createdstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+updatedstamp DATETIME DEFAULT CURRENT_TIMESTAMP
+email        TEXT
+attribute    INTEGER NOT NULL DEFAULT 0 CHECK (attribute BETWEEN 0 AND 7)
+@sql CREATE TRIGGER IF NOT EXISTS trg_users_updatedstamp AFTER UPDATE ON users FOR EACH ROW BEGIN UPDATE users SET updatedstamp = CURRENT_TIMESTAMP WHERE id = NEW.id; END

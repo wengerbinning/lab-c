@@ -38,4 +38,13 @@ db_context_t * db_exit (db_context_t *ctx);
 #define devel(fmt, ...) printf("[%s:%s:%d] " fmt "\n", \
 	__FILE__, __func__, __LINE__, ##__VA_ARGS__);
 
+
+
+void* created(const char *path, const char *name);
+void  destroy(void *db);
+
+prepare(const char *path, const char *name)
+
+
+
 #endif /* __DATABASE_H__ */

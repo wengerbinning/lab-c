@@ -1,3 +1,52 @@
 * 柔性数组
 * X Macro
 * 位域
+
+
+
+
+
+
+
+
+* 解析参数
+* 准备环境
+
+
+
+
+* sqlite3
+
+
+
+
+* 检查路径是否存在
+
+* 文件是否存在
+* 是否为数据库
+* 数据库是否合法
+
+
+
+
+
+
+func (ctx, path file) {
+    stat
+
+    stat = check(path) ? true : false
+    if (!stat) {
+        // 创建目录
+    }
+    stat = check(file) : true: false
+    if (state && !(state = verify(file) ? true : false)) {
+        // 删除文件
+    }
+    if (!stat) {
+        create(file)
+        init(fiule)
+    }
+
+    open(file)
+
+}

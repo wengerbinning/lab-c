@@ -62,8 +62,10 @@ db_context_t * db_init (db_config_t *conf) {
 			return NULL;
 		}
 
-
 		ctx->context = mysql;
+		if (!ctx->hostname || !ctx->username || !ctx->password)
+			return ctx;
+
 		if (!(mysql_real_connect(ctx->context, ctx->hostname,
 			ctx->username, ctx->password, ctx->database, ctx->port, NULL, 0))) {
 			mysql_close(mysql);
@@ -96,6 +98,12 @@ db_context_t * db_exit (db_context_t *ctx) {
 }
 
 /* */
+
+int db_connect (db_context_t *ctx) {
+
+}
+
+
 
 int db_config_dump (db_config_t *conf) {
 	return 0;
