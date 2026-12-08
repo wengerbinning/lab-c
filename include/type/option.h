@@ -37,9 +37,11 @@ typedef struct option {
 
 typedef struct options {
 	option_t *tables;
+	size_t length;
+
 	option_t *option;
 	option_t *params;
-	size_t length, count;
+	size_t count, param;
 
 	size_t _argc;
 	const char **_argv;

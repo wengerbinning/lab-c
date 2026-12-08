@@ -18,7 +18,9 @@ int option_add_param(options_t *options, int index, const char *param);
 int option_push(options_t * options, int index);
 
 
-#define option_foreach(options, o)
-#define params_foreach(options, o)
+#define option_foreach(options, o) \
+    for (option_t *p = NULL, *o = options->option; o && (!p || p->next != options->option); p = o, o = o->next)
+#define params_foreach(options, o) \
+    for (option_t *p = NULL, *o = options->params; o && (!p || o->next != options->params); p = o, o = o->next)
 
 #endif /* __OPTION_H__ */

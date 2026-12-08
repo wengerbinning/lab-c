@@ -8,7 +8,7 @@ static option_t _service_options[] = {
 	#define X(a, b, o, p, q) \
 		{ .c = a, .s = b, .state = o, ._default = p, ._comment = q },
 	#include "common.x"
-	// X(' ', NULL,  M,  "DRIVER",  "database driver (sqlite/mysql/pg)")
+	X(' ', NULL,  M,  "DRIVER",  "database driver (sqlite/mysql/pg)")
 	#undef X
 };
 
