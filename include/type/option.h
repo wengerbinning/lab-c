@@ -23,15 +23,13 @@ enum {
 };
 
 typedef struct option {
-	struct option *next, *prev;
-	size_t index;
+	struct option *list, *next;
+	int index;
 
 	char state;
 	char c, *s;
 	char *_default;
 	char *_comment;
-
-
 
 	const char *values;
 	size_t length;
@@ -43,8 +41,11 @@ typedef struct options {
 	option_t *params;
 	size_t length, count;
 
-	size_t argc;
-	const char **argv;
+	size_t _argc;
+	const char **_argv;
 } options_t;
+
+options_t * service_option (int argc, const char *argv[]);
+options_t * schema_option (int argc, const char *argv[]);
 
 #endif /* __TYPE_OPTION_H__ */

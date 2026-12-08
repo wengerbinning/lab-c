@@ -2,6 +2,8 @@
 #define __COMMON_H__
 
 #include "bare/common.h"
+
+#include <stdbool.h>
 #include <sys/types.h>
 
 bool regex_match (const char *pattern, const char *string);

@@ -1,5 +1,6 @@
 #include "common.h"
-#include "db/sqlite.h"
+// #include "database/sqlite.h"
+#include "option.h"
 
 #include <errno.h>
 
@@ -9,11 +10,14 @@ int main (int argc, const char *argv[]) {
 	char * file = "service.db";
 	char dbfile[256];
 	char err[256];
+	options_t *options;
 
-	ctx = service_init(conf);
+	if (!(options = service_option(argc, argv)))
+		return -1;
+
+	option_dump(options);
 
 
-	ctx = service_exit(ctx);
 
 	return 0;
 }

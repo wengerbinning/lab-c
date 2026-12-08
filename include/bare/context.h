@@ -12,9 +12,13 @@ typedef enum context_type {
 //
 struct service;
 
+typedef struct context_meta {
+	type_t type;
+} context_meta_t;
+
 //
 typedef struct context {
-	type_t type;
+	context_meta_t meta;
 	union {
 		struct service *srv;
 	};

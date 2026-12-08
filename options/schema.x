@@ -1,8 +1,3 @@
-X('h', "help",    N, "",         "print this help message and exit")
-X('d', "debug",   N, "",         "enable debug output")
-X('v', "verbose", N, "",         "enable verbose output")
-X('V', "version", N, "",         "print version and exit")
-
 X('c', "config",           M,  "FILE",    "path to the config file")
 X(' ', "config-home",      M,  "DIR",     "home directory for config files")
 X(' ', "config-name",      M,  "NAME",    "name of the config entry to use")

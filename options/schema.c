@@ -3,21 +3,21 @@
 #include "common.h"
 #include "option.h"
 
-#define X(a, b, o, p, q) \
-	{ .c = a, .s = b, .state = o, ._default = p, ._comment = q },
+
 static option_t _schema_options[] = {
+	#define X(a, b, o, p, q) \
+		{ .c = a, .s = b, .state = o, ._default = p, ._comment = q },
+	#include "common.x"
 	#include "schema.x"
-	// X(' ', NULL,  M,  "DRIVER",  "database driver (sqlite/mysql/pg)")
 	#undef X
 };
+
 static options_t schema_options = {
 	.tables = _schema_options,
 	.length = array_size(_schema_options),
 };
 
-
-
-void *schema_option(int argc, const char *argv[]) {
+options_t *schema_option(int argc, const char *argv[]) {
 	bool params = false;
 	options_t *options = &schema_options;
 

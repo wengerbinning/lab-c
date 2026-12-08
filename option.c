@@ -45,9 +45,31 @@ option_t *option_find (options_t *options, const char c) {
 	return NULL;
 }
 
-int option_add(void *options, option_t *option) {
-	printf("option[%02u] %p: (%u)%-8s | %s\n",
+int option_add(options_t *options, option_t *option) {
+	printf("option[%02d] %p: (%u)%-8s | %s\n",
 		option->index, options, option->state, option->s, option->_comment);
+
+	if (!options)
+		return -1;
+
+
+	if (!options->option) {
+		options->option = option;
+	} else {
+		option_t *o = options->option;
+
+		while (o->next)
+			o = o->next;
+
+		o->next = option;
+	}
+
+	return 0;
+}
+
+int option_add_param(options_t *options, int index, const char *param) {
+	printf("param %s\n", param);
+
 	return 0;
 }
 

@@ -1,14 +1,3 @@
-X(1, 'h', "help",    N, "",         "print this help message and exit")
-X(1, 'd', "debug",   N, "",         "enable debug output")
-X(1, 'v', "verbose", N, "",         "enable verbose output")
-X(1, 'V', "version", N, "",         "print version and exit")
-
-
-
-参数 > 配置 > 缺省(环境变量 > 编译宏)
-
-
-
 
 config
 	指定服务配置

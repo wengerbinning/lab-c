@@ -11,13 +11,20 @@ LDFLAGS ?= -T engine.ld
 
 
 engine-objs := engine.o engines/engine.o
-option-objs := option.o options/schema.o
+option-objs := option.o options/schema.o options/service.o
 
 targets += schema
 
 
-schema-objs := main.o utils.o db/sqlite.o $(engine-objs) $(option-objs)
-schema-libs := -lsqlite3
+
+schema-objs := main.o utils.o $(engine-objs) $(option-objs)
+# schema-libs := -lsqlite3
+
+
+
+
+
+
 
 
 #
