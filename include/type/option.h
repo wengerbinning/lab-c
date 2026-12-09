@@ -2,6 +2,7 @@
 #define __TYPE_OPTION_H__
 
 #include <stdlib.h>
+#include "config.h"
 
 /* Params State
  * N - Not need parameter
@@ -23,7 +24,7 @@ enum {
 };
 
 typedef struct option {
-	struct option *list, *next;
+	struct option  *next;
 	int index;
 
 	char state;
@@ -31,23 +32,29 @@ typedef struct option {
 	char *_default;
 	char *_comment;
 
-	const char *values;
-	size_t length;
+	const char *value;
 } option_t;
+
+typedef int (*option_add_cb) (void *priv, int i, option_t *o);
+typedef int (*option_add_param_cb) (void *priv, int i, const char *p);
+
 
 typedef struct options {
 	option_t *tables;
 	size_t length;
 
+	void *priv;
 	option_t *option;
 	option_t *params;
-	size_t count, param;
 
 	size_t _argc;
 	const char **_argv;
+
+	option_add_cb add;
+	option_add_param_cb add_param;
 } options_t;
 
-options_t * service_option (int argc, const char *argv[]);
+int service_option (config_t *conf, int argc, const char *argv[]);
 options_t * schema_option (int argc, const char *argv[]);
 
 #endif /* __TYPE_OPTION_H__ */

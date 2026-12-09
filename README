@@ -22,3 +22,18 @@ device.h
 * device_t
 * dev_set_stat
 * dev_get_stat
+
+
+
+
+
+include/option.h
+option.c
+options/*.c
+
+
+
+
+
+* 无参选项
+* 可惨选项

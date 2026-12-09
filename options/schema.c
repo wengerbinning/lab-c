@@ -6,7 +6,7 @@
 
 static option_t _schema_options[] = {
 	#define X(a, b, o, p, q) \
-		{ .c = a, .s = b, .state = o, ._default = p, ._comment = q },
+		{ .c = a, .s = STR(b), .state = o, ._default = p, ._comment = q },
 	#include "common.x"
 	#include "schema.x"
 	#undef X
@@ -24,8 +24,8 @@ options_t *schema_option(int argc, const char *argv[]) {
 	if (!options)
 		return NULL;
 
-	options->argc = argc;
-	options->argv = argv;
+	options->_argc = argc;
+	options->_argv = argv;
 	for (size_t i = 0; i< argc; i++) {
 		const char *o = argv[i];
 		int ret;

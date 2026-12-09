@@ -4,8 +4,8 @@ config
 
 
 
-# 服务
-# ---
+// # 服务
+// # ---
 
 service <home>:<path>:<root>:<name>:<database>
 	指定服务
@@ -25,8 +25,8 @@ service-database:
 	指定服务数据引擎
 
 
-# 用户
-# ---
+// # 用户
+// # ---
 
 user <home>:<path>:<default>:
 	指定用户
