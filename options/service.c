@@ -29,8 +29,24 @@ static options_t service_options = {
 
 
 static int service_option_callback(void *priv, option_t *option) {
+	config_t *conf = (config_t *)priv;
 
-	printf("option %u: %s\n", option->index, option->s);
+	switch(option->id) {
+	case help:
+		option_help(conf->priv);
+		return -255;
+	default:
+		if (option->c == 0x0)
+			printf("option %u: %s\n", option->index, option->s);
+		else
+			printf("params %u: %s\n", option->index, option->s);
+		if (option->argv) {
+			for (int i = 0; i< option->argc; i++) {
+				printf(" - %s\n", option->argv[i]);
+			}
+		}
+	}
+
 	return 0;
 }
 
@@ -39,12 +55,12 @@ static int service_option_callback(void *priv, option_t *option) {
 int service_option (config_t *conf, int argc, const char *argv[]) {
 	options_t *options = &service_options;
 
-	option_dump(options);
+	conf->priv = options;
+	options->priv = conf;
 
 	if (option_engine(options, argc, argv) < 0)
 		return -1;
 
-
-	option_dump(options);
+	// option_dump(options);
 	return 0;
 }

@@ -63,18 +63,17 @@ static option_t *option_find (options_t *options, const char c) {
 	return NULL;
 }
 
-static int option_add(options_t *options, option_t *option) {
+static int _option_add(options_t *options, option_t *option, bool param) {
 	int pos = 0;
 
-	if (!options)
-		return -1;
-
 	if (options->add) {
-		option->argv = options->argv + 1;
-		option->argc = options->argc - 1;
-		if ((pos = options->add(options->priv, option)) < 0)
+		option->argv = options->argv;
+		option->argc = options->argc;
+		if ((pos = options->add(options->priv, option)) < 0) {
 			return -1;
+		}
 	}
+
 	switch (option->state) {
 		case M:
 			pos = 1;
@@ -90,31 +89,44 @@ static int option_add(options_t *options, option_t *option) {
 		default:
 			pos = 0;
 	}
+
 	if (pos && options->argc <= pos) {
 		fprintf(stderr, "%s option miss parameter!\n", option->s);
 		return -1;
 	}
 
-	if (!options->option) {
-		options->option = option;
+	if (!(param ? options->params : options->option)) {
+		if (param)
+			options->params = option;
+		else
+			options->option = option;
 	} else {
-		option_t *o = options->option;
+		option_t *o = param ? options->params : options->option;
 
-		while (o->next)
+		while (o->next) {
+			if (o == option)
+				return pos;
+
 			o = o->next;
-
+		}
 		o->next = option;
 	}
-	if (0 < pos) {
-		option->argv = options->argv + 1;
-		option->argc = min(pos, options->argc);
-	}
 
-	return min(pos, options->argc);
+	return pos;
 }
 
-static int option_add_arg(options_t *options, int index, const char *arg) {
-	int pos = 1;
+static int add_option(options_t *options, option_t *option) {
+	if (!options)
+		return -1;
+
+	if (1 < options->argc) {
+		options->argv++;
+		options->argc--;
+	}
+	return _option_add(options, option, false);
+}
+
+static int add_params(options_t *options, int index, const char *arg) {
 	option_t *option;
 
 	if (!options)
@@ -125,49 +137,8 @@ static int option_add_arg(options_t *options, int index, const char *arg) {
 		return -1;
 	}
 	option->index = index;
-	if (options->add) {
-		option->argv = options->argv + 1;
-		option->argc = options->argc - 1;
-		if ((pos = options->add(options->priv, option)) < 0)
-			return -1;
-	}
-	switch (option->state) {
-		case M:
-			pos = 1;
-			break;
-		case O:
-		case P:
-			break;
-		case Q:
-			if (pos < 1) {
-				return -1;
-			}
-			break;
-		default:
-			pos = 1;
-	}
-	if (pos && options->argc < pos) {
-		fprintf(stderr, "%s option miss parameter!\n", option->s);
-		return -1;
-	}
 
-	if (!options->params) {
-		options->params = option;
-	} else {
-		option_t *o = options->params;
-
-		while (o->next)
-			o = o->next;
-
-		o->next = option;
-	}
-
-	if (0 < pos) {
-		option->argv = options->argv;
-		option->argc = min(pos, options->argc);
-	}
-
-	return min(pos, options->argc) - 1;
+	return _option_add(options, option, true);
 }
 
 void option_help(options_t *options) {
@@ -202,6 +173,7 @@ void option_dump(options_t *options) {
 		printf("[%02u] %p:[%x] 0x%02x, %-8s - %s\n",
 			o->id, o, o->state, o->c, o->s, o->_comment);
 	}
+	return;
 
 	if (options->option) {
 		printf("option:\n");
@@ -250,6 +222,7 @@ int option_engine (options_t *options, int argc, const char *argv[]) {
 		if (i == 0)
 			continue;
 
+
 		if (2 == strlen(a) && (a[0] == '-' && a[1] == '-')) {
 			disabled = true;
 			continue;
@@ -266,7 +239,7 @@ int option_engine (options_t *options, int argc, const char *argv[]) {
 				}
 
 				option->index = i;
-				if ((pos = option_add(options, option)) < 0) {
+				if ((pos = add_option(options, option)) < 0) {
 					return -1;
 				}
 				i += pos;
@@ -285,7 +258,7 @@ int option_engine (options_t *options, int argc, const char *argv[]) {
 						return -1;
 					}
 					option->index = i;
-					if (option_add(options, option) < 0) {
+					if (add_option(options, option) < 0) {
 						return -1;
 					}
 				}
@@ -297,7 +270,7 @@ int option_engine (options_t *options, int argc, const char *argv[]) {
 				}
 
 				option->index = i;
-				if ((pos = option_add(options, option)) < 0) {
+				if ((pos = add_option(options, option)) < 0) {
 					return -1;
 				}
 				i += pos;
@@ -306,7 +279,7 @@ int option_engine (options_t *options, int argc, const char *argv[]) {
 			continue;
 		}
 
-		if ((pos = option_add_arg(options, i, a)) < 0) {
+		if ((pos = add_params(options, i, a)) < 0) {
 			return -1;
 		}
 		i += pos;
