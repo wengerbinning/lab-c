@@ -25,6 +25,7 @@ enum {
 
 typedef struct option {
 	struct option  *next;
+	int id;
 	int index;
 
 	char state;
@@ -32,29 +33,25 @@ typedef struct option {
 	char *_default;
 	char *_comment;
 
-	const char *value;
+	size_t argc;
+	const char **argv;
 } option_t;
 
-typedef int (*option_add_cb) (void *priv, int i, option_t *o);
-typedef int (*option_add_param_cb) (void *priv, int i, const char *p);
-
+typedef int (*option_cb) (void *priv, option_t *option);
 
 typedef struct options {
 	option_t *tables;
-	size_t length;
+	size_t argi, length;
 
 	void *priv;
 	option_t *option;
 	option_t *params;
+	option_cb add;
 
-	size_t _argc;
-	const char **_argv;
-
-	option_add_cb add;
-	option_add_param_cb add_param;
+	size_t argc;
+	const char **argv;
 } options_t;
 
 int service_option (config_t *conf, int argc, const char *argv[]);
-options_t * schema_option (int argc, const char *argv[]);
 
 #endif /* __TYPE_OPTION_H__ */

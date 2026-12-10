@@ -2,6 +2,6 @@
 #define __OPTION_SCHEMA_H__
 #include "type/option.h"
 
-options_t *schema_option(int argc, const char *argv[]);
+int schema_option(config_t *conf, int argc, const char *argv[]);
 
 #endif

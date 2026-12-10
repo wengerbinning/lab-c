@@ -7,7 +7,8 @@
 #include <string.h>
 
 
-#define STR(s) #s
-#define VAL(s) STR(s)
+#define MACRO_STR(s) #s
+#define MACRO_VAL(s) MACRO_STR(s)
 
+#define min(a, b) ((a) < (b) ? (a) : (b))
 #endif /* __PRIV_COMMON_H__ */

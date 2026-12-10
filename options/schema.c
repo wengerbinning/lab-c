@@ -3,10 +3,16 @@
 #include "common.h"
 #include "option.h"
 
+enum {
+	#define X(a, b, o, p, q) b,
+	#include "common.x"
+	#include "schema.x"
+	#undef X
+};
 
 static option_t _schema_options[] = {
 	#define X(a, b, o, p, q) \
-		{ .c = a, .s = STR(b), .state = o, ._default = p, ._comment = q },
+		{ .id = b, .c = a, .s = MACRO_STR(b), .state = o, ._default = p, ._comment = q },
 	#include "common.x"
 	#include "schema.x"
 	#undef X
@@ -17,77 +23,11 @@ static options_t schema_options = {
 	.length = array_size(_schema_options),
 };
 
-options_t *schema_option(int argc, const char *argv[]) {
-	bool params = false;
+int schema_option(config_t *conf, int argc, const char *argv[]) {
 	options_t *options = &schema_options;
 
-	if (!options)
-		return NULL;
+	if (option_engine(options, argc, argv) < 0)
+		return -1;
 
-	options->_argc = argc;
-	options->_argv = argv;
-	for (size_t i = 0; i< argc; i++) {
-		const char *o = argv[i];
-		int ret;
-		if (i == 0)
-			continue;
-
-		if (2 == strlen(o) && (o[0] == '-' && o[1] == '-')) {
-			params = true;
-			continue;
-		}
-		if (!params && 2 <= strlen(o) && o[0] == '-') {
-			option_t *option = NULL;
-			if (o[1] == '-') {
-				o += 2;
-				if (!(option = option_search(options, o))) {
-					printf("error @l %2u %s\n", i, o);
-					return NULL;
-				}
-				option->index = i;
-				if ((ret = option_add(options, option)) < 0) {
-					printf("error @l %2u %s\n", i, o);
-					return NULL;
-				}
-				i += ret;
-			} else {
-				char c;
-				o += 1;
-				while(1 < strlen(o)) {
-					c = o[0];
-					o += 1;
-					if (!(option = option_find(options, c))) {
-						printf("error s0 %2u %c\n", i, c);
-						return NULL;
-					}
-					if (option->state == M) {
-						printf("error s0 %2u %c\n", i, c);
-						return NULL;
-					}
-					option->index = i;
-					if (option_add(options, option) < 0) {
-						printf("error s0 %2u %s\n", i, c);
-						return NULL;
-					}
-				}
-
-				c = o[0];
-				if (!(option = option_find(options, c))) {
-					printf("error s1 %2u %c\n", i, c);
-					return NULL;
-				}
-				option->index = i;
-				if ((ret = option_add(options, option)) < 0) {
-					printf("error s1 %2u %s\n", i, c);
-					return NULL;
-				}
-				i += ret;
-			}
-			continue;
-		}
-
-		printf("#%2u %s\n", i, o);
-	}
-
-	return options;
+	return 0;
 }

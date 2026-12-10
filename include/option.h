@@ -11,12 +11,7 @@
 
 void option_help(options_t *options);
 void option_dump(options_t *options);
-option_t * option_find (options_t *options, const char c);
-option_t * option_search (options_t *options, const char *s);
-int option_add (options_t *options, option_t *option);
-int option_add_param(options_t *options, int index, const char *param);
-int option_push(options_t * options, int index);
-
+int option_engine (options_t *options, int argc, const char *argv[]);
 
 #define option_foreach(options, o) \
     for (option_t *p = NULL, *o = options->option; o && (!p || p->next != options->option); p = o, o = o->next)
