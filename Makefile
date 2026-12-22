@@ -9,7 +9,7 @@ CFLAGS ?= -g
 
 targets += main
 
-main-objs := main.o utils.o
+main-objs := main.o utils.o option.o options/service.o
 
 #
 #

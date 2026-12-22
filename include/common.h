@@ -11,4 +11,6 @@ bool regex_match (const char *pattern, const char *string);
  */
 int mkdir_p (const char *path, mode_t mode);
 
+int service_option (void *priv, int argc, const char *argv[]);
+
 #endif /* __COMMON_H__ */
