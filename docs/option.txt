@@ -1,0 +1,17 @@
+
+- docs/option.txt
+- include/_type/option.h
+
++ options/common.x
++ options/service.c
++ options/service.x
++ option.c
+
+* main.c
+* Makefile
+
+---
+
+* 选项状态 - ostate_t (emun   ostate)
+* 选项模型 - option_t (struct option)
+* 参数列表 - params_t (struct params)
