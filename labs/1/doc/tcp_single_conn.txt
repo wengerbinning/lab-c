@@ -1,0 +1,43 @@
+TCP - 长连接、可靠传输、流量控制、拥塞控制
+
+服务端：socket - bind - listen - *accept - *read/write
+客户端：socket - connect - *send/read
+
+整体流程
+- 基础态： LISTEN -> ESTABLISHED -> CLOSED
+
+* LISTEN
+* ESTABLISHED
+* CLOSED
+
+连接过程
+- 客户端： LISTEN -> SYN_SENT -> ESTABLISHED
+- 服务端： LISTEN -> SYN_RECV -> ESTABLISHED
+
+* SYN_SENT
+* SYN_REC
+
+断开过程
+- 主动方： STABLISHED -> FIN_WAIT_1 -> FIN_WAIT_2 -> TIME_WAIT -> CLOSED
+  < FIN1 FIN_WAIT_1
+  > ACK1 FIN_WAIT_2
+  > FIN2 TIME_WAIT -> CLOSED
+- 被动方： ESTABLISHED -> CLOSE_WAIT -> LAST_ACK -> CLOSED
+  > FIN1 CLOSE_WAIT
+  < FIN2 LAST_ACK
+  > ACK2 CLOSED
+
+* FIN_WAIT_1
+* FIN_WAIT_2
+* TIME_WAIT - 主动关闭方收到 FIN 后进入，等待 2MSL
+* CLOSE_WAIT
+* LAST_ACK
+
+TIME_WAIT - 2 × MSL： 主动方收到FIN2后， 发送ACK2, 并进入TIME_WAIT， 等待2MSL（Linux默认为60s）后进入CLOSED状态
+
+* 确保对端收到ACK2
+* 防止迷途报文
+
+* 服务端主动关闭连接， 会进入TIME_WAIT等待
+  - 避免服务端主动断开连接
+  - bind之前设置SO_REUSEADDR（允许绑定TIME_WAIT状态的端口）

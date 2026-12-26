@@ -1,0 +1,4 @@
+UDP
+
+服务端：socket - bind - *recvfrom/sendto
+客户端：socket - connect - *send/read
