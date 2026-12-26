@@ -1,0 +1,23 @@
+
+
+EPOLLEXCLUSIVE
+
+「单 listener + fork N 个 worker，每个 worker 都 epoll_ctl(ADD, lfd)
+* Linux 4.5+
+
+* socket + fork + epoll(EPOLLEXCLUSIVE)
+
+当多个 epoll 实例都监听同一个目标 fd 时，默认（不加此标志）该 fd 就绪会
+同时唤醒所有 epoll 实例；加上 EPOLLEXCLUSIVE 后，内核只唤醒其中一
+个（或多个中至少一个），
+用来消除多进程/多线程同时监听同一 fd 时的 thundering herd（惊群）。
+
+
+EPOLLEXCLUSIVE
+多个epoll监听同一fd时，就绪只唤醒其中一个，避免惊群。
+* Linux 4.5+，只能用于 EPOLL_CTL_ADD（MOD 会 EINVAL）
+* 只能配 EPOLLIN/EPOLLOUT/EPOLLWAKEUP/EPOLLET（HUP/ERR 始终上报）
+* 只过滤"唤醒"，不过滤就绪：LT 下回到 epoll_wait 仍会全员重新上报
+  → 实际要 EPOLLIN|EPOLLEXCLUSIVE|EPOLLET，且 accept 循环到 EAGAIN
+* 用法：listener 必须在 fork 之前创建，fd 被所有 worker 继承；删掉 SO_REUSEPORT
+* 对比 SO_REUSEPORT：共享1个accept队列(有锁争用、不保证公平) vs N个独立队列(哈希分发)

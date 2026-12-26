@@ -1,0 +1,28 @@
+内核态负载均衡
+
+SO_REUSEPORT - 多个独立socket bind到同一个{地址、协议、端口}
+内核对这组socket做负载均衡。
+
+* Linux 3.9 +
+* 必须同 euid
+
+
+* fork + socket(SO_REUSEPORT)
+主进程(mainer)创建一组进程池后，每一个子进程(worker)监听同一个{地址、协议、端口}
+
+* 子进程之间无资源共享
+
+
+
+* 哈希抖动
+
+
+mianer
+worker
+tasker
+
+
+
+
+
+---
